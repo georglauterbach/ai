@@ -7,6 +7,8 @@ This project contains rules, skills and general information about AI tools to ef
 |Path|Purpose|
 |:-|:-|
 |`.github/`|GitHub-related content like CI/CD, issues, etc.|
+|`cspell.config.yaml`|Spell-check configuration|
+|`README.md`|Project description|
 |`rules/`|contains Agent "[rules](https://cursor.com/docs/rules)"|
 |`skills/`|contains Agent "[skills](https://cursor.com/docs/skills)"|
 |`tools/`|contains information about different tools (like the Cursor CLI)|
