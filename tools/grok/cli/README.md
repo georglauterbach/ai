@@ -1,4 +1,8 @@
-# [Cursor CLI](https://cursor.com/cli)
+# [Grok Build CLI](https://grok.com/product/build)
+
+## Configuration
+
+The CLI stores its settings in `~/.cursor/cli-config.json`. [`cli-config.json`](./cli-config.json) in this directory is an example to copy from; it is not read from here. Edit it with `/config` or `/update-cli-config` rather than by hand where possible.
 
 ## Commands
 
@@ -59,28 +63,3 @@
 |Behavior|`/sdk`|help with building on the Cursor SDK|
 
 Commands such as `/review-bugbot`, `/create-rule` and `/loop` are shipped as built-in skills, so the exact set depends on the installed CLI version. `/skills` lists what the current version provides.
-
-## Configuration
-
-The CLI stores its settings in `~/.cursor/cli-config.json`. [`cli-config.json`](./cli-config.json) in this directory is an example to copy from; it is not read from here.
-
-Edit it with `/config` or `/update-cli-config` rather than by hand where possible, because several slash commands write to it:
-
-|Key|Command|
-|:-|:-|
-|`display.mode`|`/zen-mode`|
-|`display.showLineNumbers`|`/line-numbers`|
-|`display.showStatusIndicators`|`/status-indicators`|
-|`display.showThinkingBlocks`|`/show-thinking`|
-|`editor.vimMode`|`/vim`|
-|`model`, `modelParameters`|`/model`, `/max-mode`|
-
-## Miscellaneous
-
-### Modes
-
-Switch between modes with `Shift+Tab`, or jump straight to one with `/plan`, `/ask` or `/debug`.
-
-### Continuation of Old Chats
-
-You can use `agent ls`, `agent resume`, `agent --continue`, or `/resume` to resume an older session.
