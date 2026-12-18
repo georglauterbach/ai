@@ -29,7 +29,7 @@ alwaysApply: false
 - unless the project already has a dedicated style:
   - prefix imports from external crates with `::` (i.e., `::tokio` instead of `tokio`)
   - unless an item is very frequently used, import modules and not their item (i.e. `::std::process` instead of `::std::process::ExitCode`, then use `process::ExitCode`)
-  - suffix trait imports that are not used by their name explicitly with `as _;` (i.e. `use ::std::error::Error as _;` instead of `use ::std::error::Error;`)
+  - suffix trait imports that are not used by their name explicitly with `as _;` (i.e. `use ::core::error::Error as _;` instead of `use ::core::error::Error;`)
 
 ### Error Handling
 
@@ -40,6 +40,6 @@ alwaysApply: false
 
 - you SHOULD prefer `async fn` over `fn -> impl Future`
 - you MUST use `.await` responsibly, ensuring safe points for context switching
-- when the project `tokio`, you MUST
+- when the project uses `tokio`, you MUST
   - use `::tokio::sync::Mutex` and `::tokio::sync::RwLock` for shared state across tasks instead of their standard-library counterparts
   - write unit tests with `tokio::test` for async tests

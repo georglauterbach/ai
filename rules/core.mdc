@@ -37,7 +37,7 @@ You MUST NOT use the remaining [RFC2119](https://datatracker.ietf.org/doc/html/r
 
 When rules conflict, you MUST apply the highest applicable layer:
 
-1. **Organization** (`org-*.mdc`): oganization-specific or compliance rules like registry mirrors, internal tooling, policies
+1. **Organization** (`org-*.mdc`): organization-specific or compliance rules like registry mirrors, internal tooling, policies
 2. **Ponytail** (`style-ponytail.mdc`): structure, scope, abstractions, dependencies, documentation
 3. **Language Rules** (`lang-*.mdc`): idioms and tooling when matching files are in context
 
