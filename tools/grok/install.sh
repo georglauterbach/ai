@@ -12,8 +12,12 @@ DEB_FILE=$(mktemp --suffix=.deb)
 trap 'rm -f "${DEB_FILE}"' EXIT
 
 curl \
-  --proto '=https' --tlsv1.2 \
-  --silent --show-error --fail --location \
+  --proto '=https' \
+  --tlsv1.2 \
+  --silent \
+  --show-error \
+  --fail \
+  --location \
   --output "${DEB_FILE}" \
   'https://api2.cursor.sh/updates/download/golden/linux-x64-deb/cursor/latest'
 
