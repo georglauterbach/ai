@@ -14,7 +14,7 @@ Some `glab` versions accept the MR URI in place of `<mr_iid> --repo ...`; you MA
 
 ## Inline Threads
 
-You MUST post only when the user explicitly asks.
+You MUST post only when the user explicitly asks. MCP tool names below omit the server's prefix (e.g., `gitlab_`).
 
 1. Take `base_sha`, `start_sha`, `head_sha` from the latest entry of `list_merge_request_versions` (`diff_refs`). With CLI, GET `projects/.../merge_requests/<mr_iid>/versions` and use the latest `diff_refs`.
 2. `create_merge_request_thread` with `position` (CLI: POST `projects/.../merge_requests/<mr_iid>/discussions` with the same fields):
