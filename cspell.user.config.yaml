@@ -1,13 +1,19 @@
 ---
 words:
+  - bubblewrap
+  - hostnames
   - hotspots
+  - sandboxed
 
 ignoreWords:
   # Cursor
   - bugbot
+  - cursorsandbox
 
   # shell
+  - debconf
   - realpath
+  - tlsv
 
   # lang-rust
   - thiserror
@@ -16,6 +22,18 @@ ignoreWords:
   # skills
   - glab
   - Gitea
+
+  # AppArmor
+  - dgram
+  - netlink
+  - setgid
+  - setpcap
+  - setuid
+  - userns
+
+  # organizations
+  - rohde
+  - schwarz
 
   # miscellaneous
   - sonarlint
