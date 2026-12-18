@@ -2,7 +2,7 @@
 
 ## Configuration
 
-The CLI stores its settings in `~/.cursor/cli-config.json`. [`cli-config.json`](./cli-config.json) in this directory is an example to copy from; it is not read from here. Edit it with `/config` or `/update-cli-config` rather than by hand where possible.
+The CLI stores its settings in `~/.cursor/cli-config.json`. Edit it with `/config` or `/update-cli-config` rather than by hand where possible.
 
 ## Commands
 
