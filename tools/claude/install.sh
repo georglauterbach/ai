@@ -35,4 +35,5 @@ curl \
   --output "${DEB_FILE}" \
   "https://downloads.claude.ai/claude-desktop/apt/stable/${URI_FILE_NAME}"
 
+echo 'CLAUDE_DESKTOP_ADD_REPO="false"' >/etc/default/claude-desktop
 DEBIAN_FRONTEND=noninteractive dpkg --install "${DEB_FILE}"
