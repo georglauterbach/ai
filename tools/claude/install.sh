@@ -13,6 +13,7 @@ URI_FILE_NAME=$(curl \
   --proto '=https' \
   --tlsv1.2 \
   --silent \
+  --show-error \
   --fail \
   --location \
   "https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-${ARCH}/Packages" \
@@ -31,7 +32,6 @@ curl \
   --show-error \
   --fail \
   --location \
-  --remote-name \
   --output "${DEB_FILE}" \
   "https://downloads.claude.ai/claude-desktop/apt/stable/${URI_FILE_NAME}"
 

@@ -12,6 +12,7 @@ This project contains rules, skills and general information about AI tools to ef
 |`README.md`|Project description|
 |`rules/`|contains Agent "[rules](https://cursor.com/docs/rules)"|
 |`skills/`|contains Agent "[skills](https://cursor.com/docs/skills)"|
+|`tests/`|Tests for `install.sh`; run `bash tests/install.sh`|
 |`tools/`|contains information about different tools (like the Grok Build CLI)|
 
 ## Rules
