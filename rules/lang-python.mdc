@@ -1,32 +1,173 @@
 ---
+# > https://github.com/georglauterbach/ai
 description: Coding Standards for Python
-globs: **/*.py, **/requirements*.txt, **/pyproject.toml
+globs: **/*.py, **/*.pyi, **/requirements*.txt, **/pyproject.toml, **/ruff.toml
 alwaysApply: false
 ---
 
 # Coding Standards for Python
 
-## Key Principles
+Cite rule identifiers in review findings. Deviations from a "SHOULD" rule MUST be documented where they occur (code comment, suppression comment, or project documentation). In existing projects, you SHOULD report missing project-wide setup (tooling, lints, CI) instead of adding it unasked.
 
-- you SHOULD prefer `pyproject.toml` for project metadata and dependencies
-- if `uv` is installed, you SHOULD use it instead of `pip`
-- you MUST follow [PEP 8](https://peps.python.org/pep-0008/) naming conventions
-- you MUST add type hints on public APIs; you SHOULD prefer modern 3.9+ typing style unless the project targets older Python
-- you SHOULD prefer the standard library before adding dependencies
+## Definitions
 
-## Tooling
+[distribution package]: https://packaging.python.org/en/latest/glossary/#term-Distribution-Package
+[import package]: https://packaging.python.org/en/latest/glossary/#term-Import-Package
+[module]: https://docs.python.org/3/glossary.html#term-module
+[type hint]: https://docs.python.org/3/glossary.html#term-type-hint
+[virtual environment]: https://docs.python.org/3/glossary.html#term-virtual-environment
 
-- you MUST use `ruff` when the project configures it or it is installed; you MUST NOT add it solely for a one-off edit
-- if the project uses `pytest`, you MUST put tests next to existing test layout; you MUST NOT add a new test framework
+|Term|Definition|Example Value(s)|
+|:-|:-|:-|
+|[distribution package]|versioned archive that is published and installed|wheel, source distribution|
+|[import package]|module that contains other modules|`concurrent`|
+|lock file|exact versions of all direct and transitive dependencies|`uv.lock`|
+|[module]|unit of code organization, usually one `.py` file|`pathlib`|
+|[type hint]|annotation of the expected type, not enforced at runtime|`list[str]`|
+|[virtual environment]|isolated set of installed packages for one project|`.venv`|
 
-|Check|Tool|Command|Notes|
-|:-|:-|:-|:-|
-|**Linting**|`ruff`|`ruff check`||
-|**Formatting**|`ruff`|`ruff format --check`|`ruff check --select I` checks import order|
-|**Type Checking**|`ty`|`ty check`|you SHOULD prefer the checker the project configures|
+## Tools
 
-## Error Handling
+[pytest]: https://docs.pytest.org/
+[Ruff]: https://docs.astral.sh/ruff/
+[ty]: https://docs.astral.sh/ty/
+[uv]: https://docs.astral.sh/uv/
 
-- you MUST raise specific exception types; you MUST NOT use bare `except:`
-- you MUST use `raise ... from err` when re-raising to preserve context
-- you MUST validate inputs at trust boundaries (CLI, network, file I/O)
+|Tool Name|Command Name|Explanation|
+|:-|:-|:-|
+|[pytest]|`pytest`|Test framework|
+|[Ruff]|`ruff`|Linter and formatter|
+|[ty]|`ty`|Type checker|
+|[uv]|`uv`|Package, project and Python version manager|
+
+Run these checks on every change, with the tools the project uses (prefix them with `uv run` in projects managed by uv):
+
+|Check|Tool|Command|
+|:-|:-|:-|
+|**Formatting**|`ruff`|`ruff format --check`|
+|**Import Order**|`ruff`|`ruff check --select I`|
+|**Linting**|`ruff`|`ruff check`|
+|**Type Checking**|`ty`|`ty check`|
+|**Testing**|`pytest`|`pytest`|
+
+## Rules
+
+### External References
+
+- **`EXT-PYTHON-001`**: where these rules are silent, you SHOULD follow [PEP 8](https://peps.python.org/pep-0008/), [PEP 257](https://peps.python.org/pep-0257/), the [Typing Best Practices](https://typing.python.org/en/latest/reference/best_practices.html) and the [Packaging User Guide](https://packaging.python.org/)
+
+### Toolchain and Project Setup
+
+- **`TOOL-PYTHON-001`**: projects SHOULD use `pyproject.toml` for metadata, dependencies and tool configuration
+- **`TOOL-PYTHON-002`**: if `uv` is installed, you SHOULD use it instead of `pip`
+- **`TOOL-PYTHON-003`**: projects MUST declare the supported Python versions via `requires-python`; code MUST NOT use features newer than the oldest one
+- **`TOOL-PYTHON-004`**: applications MUST commit a lock file if their tooling supports one; libraries SHOULD commit it
+- **`TOOL-PYTHON-005`**: packages MUST be installed into a virtual environment, not into the system interpreter
+
+### Formatting
+
+- **`FMT-PYTHON-001`**: code MUST be formatted with Ruff if the project configures it or it is installed; you MUST NOT add it solely for a one-off edit
+- **`FMT-PYTHON-002`**: imports MUST be sorted and MUST NOT use wildcards; you SHOULD prefer absolute over relative imports
+
+### Linting
+
+- **`LINT-PYTHON-001`**: code MUST be linted with Ruff under the conditions of `FMT-PYTHON-001`; CI MUST fail on any finding
+- **`LINT-PYTHON-002`**: false positives MUST be suppressed on the narrowest scope with the specific rule and a reason (`# noqa: <RULE>`, `# ty: ignore[<RULE>]`), never with a blanket suppression
+
+### Naming
+
+- **`NAME-PYTHON-001`**: identifiers MUST follow the [PEP 8 naming conventions](https://peps.python.org/pep-0008/#naming-conventions); non-public names MUST start with an underscore
+
+### Documentation
+
+- **`DOC-PYTHON-001`**: public modules, classes and functions MUST have docstrings, which MUST name the exceptions callers are expected to handle
+- **`DOC-PYTHON-002`**: docstrings SHOULD explain intent, contracts and invariants; they SHOULD NOT restate code or type hints
+
+### Typing
+
+- **`TYPE-PYTHON-001`**: public APIs MUST have type hints; you SHOULD prefer the modern 3.9+ style (`list[str]`) unless the project targets older versions
+- **`TYPE-PYTHON-002`**: you SHOULD use the type checker the project configures, and `ty` otherwise
+- **`TYPE-PYTHON-003`**: you SHOULD NOT use `Any`; prefer `object`, generics or a `Protocol`
+
+### Error Handling
+
+- **`ERRH-PYTHON-001`**: you MUST raise specific exception types and MUST NOT use bare `except:`; `except Exception` SHOULD be limited to top-level boundaries that log or report the error
+- **`ERRH-PYTHON-002`**: translated exceptions MUST preserve their context with `raise ... from err`
+- **`ERRH-PYTHON-003`**: discarding an exception MUST be explained in a comment
+- **`ERRH-PYTHON-004`**: `assert` MUST NOT validate input or enforce security outside tests, because `python -O` removes it
+
+### Security
+
+- **`SAFE-PYTHON-001`**: inputs MUST be validated at trust boundaries (CLI, network, file I/O)
+- **`SAFE-PYTHON-002`**: untrusted data MUST NOT reach `eval`, `exec`, `pickle` or unsafe YAML loaders
+- **`SAFE-PYTHON-003`**: subprocesses MUST receive an argument list instead of `shell=True`, and their exit status MUST be checked (e.g., `check=True`)
+- **`SAFE-PYTHON-004`**: database queries MUST be parameterized; secrets MUST NOT be hard-coded or logged
+
+### Idioms and Type Design
+
+- **`IDIOM-PYTHON-001`**: resources MUST be managed with context managers (`with`)
+- **`IDIOM-PYTHON-002`**: default arguments MUST NOT be mutable
+- **`IDIOM-PYTHON-003`**: structured data SHOULD use dataclasses and enums instead of plain dictionaries, tuples or magic values
+- **`IDIOM-PYTHON-004`**: you SHOULD prefer `pathlib` over `os.path`, and `logging` over `print` for diagnostics
+- **`IDIOM-PYTHON-005`**: importing a module MUST NOT have side effects such as I/O; scripts MUST guard their entry point with `if __name__ == "__main__":`
+
+### Concurrency and Asynchronicity
+
+- **`ASYNC-PYTHON-001`**: async code MUST NOT block the event loop; blocking work MUST be offloaded (e.g., `asyncio.to_thread`)
+- **`ASYNC-PYTHON-002`**: you SHOULD use `asyncio` or threads for I/O-bound and processes for CPU-bound work
+- **`ASYNC-PYTHON-003`**: tasks SHOULD be structured (`asyncio.TaskGroup`) and use timeouts; code MUST keep a reference to every task and MUST NOT swallow `CancelledError`
+
+### Dependencies
+
+- **`DEP-PYTHON-001`**: you SHOULD prefer the standard library and existing dependencies before adding new ones; unused dependencies MUST be removed
+- **`DEP-PYTHON-002`**: new dependencies MUST be reviewed (license, maintenance, publisher, advisories, transitive dependencies) and their reason documented in the merge or pull request
+
+### Testing
+
+- **`TEST-PYTHON-001`**: tests MUST follow the existing framework and layout; you MUST NOT add a new test framework to a project that has one
+- **`TEST-PYTHON-002`**: CI MUST run all tests on the oldest and newest supported Python version
+- **`TEST-PYTHON-003`**: bug fixes SHOULD include a test that fails without the fix
+
+### AI-Generated Code
+
+- **`AI-PYTHON-001`**: before adding a package, you MUST verify that it exists and is the intended one (name, publisher, repository)
+- **`AI-PYTHON-002`**: you MUST NOT silence lints, type errors or failing tests to make code pass
+- **`AI-PYTHON-003`**: tests MUST assert intended behavior, not merely execute code or replicate current output
+
+## Reference Configuration
+
+```toml
+# pyproject.toml; adjust the version to the oldest one the project supports
+[project]
+name = "example"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
+
+[tool.ruff.lint]
+select = [
+  "ANN",   # type hints
+  "ASYNC", # async pitfalls
+  "B",     # likely bugs
+  "BLE",   # blind except
+  "D",     # docstrings
+  "E",     # style errors
+  "F",     # Pyflakes
+  "I",     # import order
+  "N",     # naming
+  "PGH",   # blanket suppressions
+  "PTH",   # pathlib
+  "RUF",   # Ruff-specific rules
+  "S",     # security
+  "UP",    # modern syntax
+]
+ignore = ["E501"] # line length is handled by the formatter
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN", "D", "S101"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+```

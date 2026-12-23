@@ -1,6 +1,7 @@
 ---
 words:
   - bubblewrap
+  - frontmatter
   - hostnames
   - hotspots
   - sandboxed
@@ -10,14 +11,34 @@ ignoreWords:
   - bugbot
   - cursorsandbox
 
-  # shell
-  - debconf
-  - realpath
-  - tlsv
+  # lang-python
+  - asyncio
+  - dataclasses
+  - docstrings
+  - noqa
+  - pathlib
+  - pydocstyle
+  - Pyflakes
+  - pyproject
+  - pytest
+  - venv
 
   # lang-rust
-  - thiserror
+  - doctests
+  - ERRH
+  - Miri
+  - MSRV
+  - newtypes
+  - repr
   - rustdocflags
+  - Rustonomicon
+  - unrepresentable
+
+  # lang-shell
+  - debconf
+  - realpath
+  - subshell
+  - tlsv
 
   # skills
   - glab
@@ -30,10 +51,6 @@ ignoreWords:
   - setpcap
   - setuid
   - userns
-
-  # organizations
-  - rohde
-  - schwarz
 
   # miscellaneous
   - sonarlint

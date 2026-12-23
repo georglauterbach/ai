@@ -8,14 +8,16 @@ This project contains rules, skills and general information about AI tools to ef
 |:-|:-|
 |`.github/`|GitHub-related content like CI/CD, issues, etc.|
 |`cspell.config.yaml`|Spell-check configuration|
+|`install.sh`|Installs rules and skills for Grok Build (GUI and TUI) and Claude Code|
 |`README.md`|Project description|
 |`rules/`|contains Agent "[rules](https://cursor.com/docs/rules)"|
 |`skills/`|contains Agent "[skills](https://cursor.com/docs/skills)"|
-|`tools/`|contains information about different tools (like the Cursor CLI)|
+|`tests/`|Tests for `install.sh`; run `bash tests/install.sh`|
+|`tools/`|contains information about different tools (like the Grok Build CLI)|
 
 ## Rules
 
-Copy or symlink files from [`rules/`](./rules/) into `~/.cursor/rules/` (or a project's `.cursor/rules/`).
+The `.mdc` files in [`rules/`](./rules/) are the only source; [`install.sh`](./install.sh) links them for the Grok Build GUI and converts them for the Grok Build TUI and Claude Code. It requires `globs` to be a plain comma-separated list. [`README.md`](./README.md#installation) carries the commands.
 
 |File|Apply|Role|
 |:-|:-|:-|
@@ -32,11 +34,11 @@ When rules conflict: **org / compliance → Ponytail → language rules → core
 
 ### Company overlays
 
-Only rules explicitly allowlisted in [`.gitignore`](./.gitignore) are committed. Files matching `org-*.mdc` (for example `org-rohde_schwarz.mdc`) are expected to stay local when you symlink `rules/` into Cursor. Do not add them to the allowlist unless they are intentionally shared.
+Only rules explicitly allowlisted in [`.gitignore`](./.gitignore) are committed. Files matching `org-*.mdc` are expected to stay local when you install the rules. Do not add them to the allowlist unless they are intentionally shared.
 
 ## Skills
 
-Copy or symlink skill directories from [`skills/`](./skills/) into `~/.cursor/skills/` (or a project's `.cursor/skills/`); [`README.md`](./README.md#skills) carries the command.
+[`install.sh`](./install.sh) links the directories in [`skills/`](./skills/) for each tool; they need no conversion.
 
 |Directory|When to use|
 |:-|:-|

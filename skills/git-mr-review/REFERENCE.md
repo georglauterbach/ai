@@ -25,7 +25,7 @@ If the forge denies access, you MUST stop and tell the user. You MUST NOT work a
 
 ### MCP
 
-You MUST discover MCP tool schemas with `GetDynamicTools` before the first `CallDynamicTool` call.
+If your harness does not load MCP tool schemas upfront, you MUST load them before the first call.
 
 ### Data Load Sequence
 

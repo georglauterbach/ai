@@ -1,4 +1,5 @@
 ---
+# > https://github.com/georglauterbach/ai
 description: Coding Standards for Shell
 globs: **/*.sh, **/*.bash, **/*.bats
 alwaysApply: false
@@ -6,24 +7,107 @@ alwaysApply: false
 
 # Coding Standards for Shell
 
-## Key Principles
+Cite rule identifiers in review findings. Deviations from a "SHOULD" rule MUST be documented where they occur (code comment, `shellcheck` directive, or project documentation). In existing projects, you SHOULD report missing project-wide setup (lints, CI) instead of adding it unasked.
 
-- you MUST use `bash` 5+ by default, and `sh` where portability is a concern
-- you MUST quote everything; use `""` when string-formatting or expanding variables, and `''` for plain strings
-- you MUST NOT use `eval` or parse human-output commands
-- you MUST use `SCREAMING_SNAKE_CASE` for exported environment variables and constants; you MUST use `snake_case` for locals and function names
-- you MUST always use curly braces and quotes (`"${X}"` instead of `$X`)
+## Definitions
 
-## Tooling
+[Bash]: https://www.gnu.org/software/bash/manual/bash.html
+[exit status]: https://www.gnu.org/software/bash/manual/bash.html#Exit-Status
+[globbing]: https://www.gnu.org/software/bash/manual/bash.html#Filename-Expansion
+[sh]: https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html
+[subshell]: https://www.gnu.org/software/bash/manual/bash.html#Command-Execution-Environment
+[word splitting]: https://www.gnu.org/software/bash/manual/bash.html#Word-Splitting
+
+|Term|Definition|Example Value(s)|
+|:-|:-|:-|
+|[Bash]|GNU shell that extends the POSIX shell language|5.2|
+|[exit status]|result of a command; zero means success|0, 1, 127|
+|[globbing]|expansion of unquoted patterns to file names|`*.sh`|
+|[sh]|portable shell language specified by POSIX|dash|
+|[subshell]|copy of the shell whose changes do not affect the parent|`(cd /tmp)`|
+|[word splitting]|splitting of unquoted expansions at the characters in `IFS`||
+
+## Tools
+
+[Bats]: https://bats-core.readthedocs.io/
+[ShellCheck]: https://www.shellcheck.net/
+[shfmt]: https://github.com/mvdan/sh
+
+|Tool Name|Command Name|Explanation|
+|:-|:-|:-|
+|[Bats]|`bats`|Test framework for Bash|
+|[ShellCheck]|`shellcheck`|Linter|
+|[shfmt]|`shfmt`|Formatter|
+
+Run these checks on every change:
 
 |Check|Tool|Command|
 |:-|:-|:-|
-|**Linting**|`shellcheck`|`shellcheck --enable=all --severity=style`|
 |**Formatting**|`shfmt`|`shfmt --diff .`|
+|**Linting**|`shellcheck`|`shellcheck --enable=all --severity=style <FILES>`|
+|**Testing**|`bats`|`bats <TESTS>` (if the project uses it)|
 
-## Error Handling
+## Rules
 
-You SHOULD use the following script settings:
+### External References
+
+- **`EXT-SHELL-001`**: where these rules are silent, you SHOULD follow the [Bash Reference Manual](https://www.gnu.org/software/bash/manual/bash.html), the [ShellCheck Wiki](https://www.shellcheck.net/wiki/) and, for `sh`, the [POSIX Shell Command Language](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)
+
+### Toolchain and Project Setup
+
+- **`TOOL-SHELL-001`**: scripts MUST use `bash` 5+ by default, and `sh` where portability is a concern; the shebang MUST match, and `sh` scripts MUST NOT use Bash features
+- **`TOOL-SHELL-002`**: scripts SHOULD check early that required non-standard commands exist (`command -v`)
+
+### Formatting
+
+- **`FMT-SHELL-001`**: code MUST be formatted with shfmt, using the project's `.editorconfig` if present
+
+### Linting
+
+- **`LINT-SHELL-001`**: code MUST pass ShellCheck; CI MUST fail on any finding
+- **`LINT-SHELL-002`**: false positives MUST be suppressed with `# shellcheck disable=SC<NNNN>` and a reason on the narrowest scope
+
+### Naming
+
+- **`NAME-SHELL-001`**: exported environment variables and constants MUST use `SCREAMING_SNAKE_CASE`; local variables and functions MUST use `snake_case`
+
+### Documentation
+
+- **`DOC-SHELL-001`**: scripts MUST start with a comment stating their purpose; non-obvious functions SHOULD document arguments, output and exit status
+
+### Error Handling
+
+- **`ERRH-SHELL-001`**: scripts SHOULD use the settings from the [Reference Configuration](#reference-configuration)
+- **`ERRH-SHELL-002`**: you MUST NOT rely on `set -e` where it has no effect (conditions, `&&` and `||` lists); declarations MUST be separate from command substitutions whose failure matters (`local x; x=$(cmd)`)
+- **`ERRH-SHELL-003`**: temporary files MUST be created with `mktemp` and removed with `trap ... EXIT`
+- **`ERRH-SHELL-004`**: errors MUST go to standard error and result in a non-zero exit status; ignoring a failure (`|| true`) MUST be explained in a comment unless obvious
+
+### Security
+
+- **`SAFE-SHELL-001`**: you MUST NOT use `eval`
+- **`SAFE-SHELL-002`**: destructive commands MUST guard against empty variables and option injection (`rm -rf -- "${DIRECTORY:?}"`)
+- **`SAFE-SHELL-003`**: secrets MUST NOT be hard-coded, passed as command-line arguments or exposed by `set -x`
+- **`SAFE-SHELL-004`**: downloaded code SHOULD be verified (checksum or signature) before it is executed
+
+### Idioms
+
+- **`IDIOM-SHELL-001`**: expansions MUST use quotes and curly braces (`"${X}"` instead of `$X`); plain strings MUST use `''`
+- **`IDIOM-SHELL-002`**: Bash scripts MUST use `[[ ... ]]` instead of `[ ... ]`, and arrays instead of strings for argument lists (`"${ARGUMENTS[@]}"`)
+- **`IDIOM-SHELL-003`**: variables in Bash functions MUST be `local`; constants SHOULD be `readonly`
+- **`IDIOM-SHELL-004`**: you MUST NOT parse output meant for humans (e.g., `ls`); use globs or machine-readable formats
+- **`IDIOM-SHELL-005`**: input MUST be read with `IFS= read -r`; file names from `find` MUST be NUL-delimited or handled with `-exec`
+- **`IDIOM-SHELL-006`**: you SHOULD prefer `printf` over `echo` for variable data, and shell features over external commands for simple string operations
+
+### Testing
+
+- **`TEST-SHELL-001`**: tests MUST follow the existing framework and layout, and MUST NOT modify the real home directory or system
+- **`TEST-SHELL-002`**: bug fixes SHOULD include a test that fails without the fix
+
+### AI-Generated Code
+
+- **`AI-SHELL-001`**: you MUST verify that commands and options exist on the target platform (e.g., GNU, BSD or BusyBox), and MUST NOT silence lints or failing tests to make code pass
+
+## Reference Configuration
 
 ```bash
 # for bash

@@ -1,45 +1,224 @@
 ---
+# > https://github.com/georglauterbach/ai
 description: Coding Standards for Rust
-globs: **/*.rs, **/Cargo.toml, **/rust-toolchain.toml
+globs: **/*.rs, **/Cargo.toml, **/rust-toolchain.toml, **/clippy.toml, **/rustfmt.toml
 alwaysApply: false
 ---
 
 # Coding Standards for Rust
 
-## Key Principles
+Cite rule identifiers in review findings. Deviations from a "SHOULD" rule MUST be documented where they occur (code comment, `reason` of a lint attribute, or project documentation). In existing projects, you SHOULD report missing project-wide setup (toolchain, lints, CI) instead of adding it unasked.
 
-- you SHOULD embrace Rust's ownership and type system
-- the standard library provides a great reference for best practices
+## Definitions
 
-## Tooling
+[channel]: https://rust-lang.github.io/rustup/concepts/channels.html
+[component]: https://rust-lang.github.io/rustup/concepts/components.html
+[crate]: https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html
+[doc comment]: https://doc.rust-lang.org/rust-by-example/meta/doc.html#doc-comments
+[edition]: https://doc.rust-lang.org/edition-guide/introduction.html
+[package]: https://doc.rust-lang.org/book/ch07-00-managing-growing-projects-with-packages-crates-and-modules.html
+[profile]: https://rust-lang.github.io/rustup/concepts/profiles.html
+[target]: https://doc.rust-lang.org/rustc/targets/index.html
+[toolchain]: https://rust-lang.github.io/rustup/concepts/toolchains.html
+[workspace]: https://doc.rust-lang.org/cargo/reference/workspaces.html
 
-- you SHOULD use or create `rust-toolchain.toml` files
+|Term|Definition|Example Value(s)|
+|:-|:-|:-|
+|[channel]|release stream of Rust toolchains|nightly (floating), 1.97.1 (tagged)|
+|[component]|part of a toolchain|Cargo, Clippy, rustfmt|
+|[crate]|the unit of compilation||
+|[doc comment]|comment compiled into documentation by rustdoc||
+|[edition]|set of opt-in, potentially breaking language changes|2021, 2024|
+|[package]|one or more crates described by a single `Cargo.toml`||
+|platform|broader runtime environment (OS, hardware, ...)||
+|to panic|term for how the runtime stops a thread that hit an unrecoverable error or violated an invariant||
+|(rustup) [profile]|group of components|default, minimal|
+|[target]|compiler specification (arch-vendor-os-abi) defining ABI, pointer width, and instruction sets|aarch64-unknown-linux-musl|
+|[toolchain]|single installation of rustc and components, managed by rustup||
+|[workspace]|set of packages that share one `Cargo.lock`, one output directory, and common configuration||
 
-|Check|Tool|Command|Notes|
-|:-|:-|:-|:-|
-|**Linting**|`clippy`|`cargo clippy --no-deps -- -D warnings`|you MUST use `#[expect(...)]` instead of `#[allow(...)]` for exception|
-|**Formatting**|`rustfmt`|`cargo fmt --all --check`||
-|**Documentation**|`rustdoc`|`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`||
+## Tools
 
-## Paradigms
+[Cargo]: https://doc.rust-lang.org/cargo/
+[Clippy]: https://doc.rust-lang.org/clippy/
+[rustc]: https://doc.rust-lang.org/rustc/
+[rustdoc]: https://doc.rust-lang.org/rustdoc/
+[rustfmt]: https://rust-lang.github.io/rustfmt/
+[rustup]: https://rust-lang.github.io/rustup/
+[rust-analyzer]: https://rust-analyzer.github.io/
 
-### Style
+|Tool Name|Command Name|Explanation|
+|:-|:-|:-|
+|[Cargo]|`cargo`|Default Rust package manager and project administration tool|
+|[Clippy]|`cargo clippy`|Default Rust linter|
+|[rustc]|`rustc`|Default Rust compiler|
+|[rustdoc]|`rustdoc`|Default Rust code documentation generator|
+|[rustfmt]|`rustfmt`|Default Rust formatter|
+|[rustup]|`rustup`|Default Rust toolchain manager|
+|[rust-analyzer]|`rust-analyzer`|Default Rust LSP implementation|
 
-- you SHOULD prefer `core` over `::std`
-- unless the project already has a dedicated style:
-  - prefix imports from external crates with `::` (i.e., `::tokio` instead of `tokio`)
-  - unless an item is very frequently used, import modules and not their item (i.e. `::std::process` instead of `::std::process::ExitCode`, then use `process::ExitCode`)
-  - suffix trait imports that are not used by their name explicitly with `as _;` (i.e. `use ::core::error::Error as _;` instead of `use ::core::error::Error;`)
+Run these checks on every change:
+
+|Check|Tool|Command|
+|:-|:-|:-|
+|**Formatting**|`rustfmt`|`cargo fmt --all --check`|
+|**Linting**|`clippy`|`cargo clippy --workspace --all-targets --all-features -- -D warnings`|
+|**Documentation**|`rustdoc`|`RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`|
+|**Testing**|`cargo`|`cargo test --workspace --all-features`|
+
+## Rules
+
+### External References
+
+- **`EXT-RUST-001`**: where these rules are silent, you SHOULD follow the [API Guidelines](https://rust-lang.github.io/api-guidelines/), [Style Guide](https://doc.rust-lang.org/style-guide/), [Clippy Lints](https://rust-lang.github.io/rust-clippy/), [Cargo Book](https://doc.rust-lang.org/cargo/) and [Rustonomicon](https://doc.rust-lang.org/nomicon/)
+
+### Toolchain and Project Setup
+
+- **`TOOL-RUST-001`**: projects MUST provide `rust-toolchain.toml` next to the root `Cargo.toml`; if the Rust code lives in a subdirectory, the repository root MUST contain a symbolic link to it
+- **`TOOL-RUST-002`**: projects MUST pin the toolchain version via `channel`
+- **`TOOL-RUST-003`**: production code MUST NOT require "beta" or "nightly"; development tooling (e.g., Miri) MAY use "nightly"
+- **`TOOL-RUST-004`**: `rust-toolchain.toml` SHOULD list all required targets and components, but SHOULD NOT list rust-analyzer
+- **`TOOL-RUST-005`**: new packages MUST use the latest stable edition; existing packages SHOULD migrate
+- **`TOOL-RUST-006`**: packages with a binary target MUST commit `Cargo.lock`; libraries SHOULD commit it
+- **`TOOL-RUST-007`**: repositories with multiple packages SHOULD be a workspace using `[workspace.lints]` and `[workspace.dependencies]`
+- **`TOOL-RUST-008`**: builds SHOULD go through Cargo and SHOULD NOT call `rustc` directly; other build systems SHOULD call Cargo
+- **`TOOL-RUST-009`**: libraries consumed by other projects MUST declare their MSRV via `rust-version`
+
+### Formatting
+
+- **`FMT-RUST-001`**: code MUST be formatted with rustfmt; CI MUST check it
+- **`FMT-RUST-002`**: projects SHOULD use rustfmt's defaults; deviations in `rustfmt.toml` MUST be justified by a comment
+- **`FMT-RUST-003`**: imports MUST be consistent; unless the project has its own style:
+  - prefix external crates with `::` (`::tokio` instead of `tokio`)
+  - import modules instead of items unless an item is used very frequently (`use ::std::process;`, then `process::ExitCode`)
+  - import traits that are not named explicitly with `as _` (`use ::core::error::Error as _;`)
+
+### Linting
+
+- **`LINT-RUST-001`**: CI MUST lint the whole project and fail on any finding; with mutually exclusive features, run Clippy per supported combination instead of `--all-features`
+- **`LINT-RUST-002`**: lint levels MUST be configured in `[lints]` or `[workspace.lints]`, not with crate-level attributes
+- **`LINT-RUST-003`**: the Clippy group "all" MUST be enabled; "pedantic", "nursery" and "cargo" SHOULD be enabled
+- **`LINT-RUST-004`**: lints that make panics less likely SHOULD be enabled (see [Reference Configuration](#reference-configuration))
+- **`LINT-RUST-005`**: false positives MUST be suppressed with `#[expect(<lint>, reason = "...")]` on the narrowest item; `#[allow]` MAY be used only where `#[expect]` is not applicable and MUST carry a `reason`
+
+### Naming and Versioning
+
+- **`NAME-RUST-001`**: identifiers MUST follow [RFC 430](https://rust-lang.github.io/rfcs/0430-finalizing-naming-conventions.html)
+- **`NAME-RUST-002`**: methods MUST follow the API Guidelines: `as_` (cheap, borrowed), `to_` (expensive), `into_` (consuming), `new` (primary constructor), no `get_` prefix for plain getters
+- **`NAME-RUST-004`**: versions MUST follow SemVer as interpreted by Cargo (in `0.x.y`, changing `x` is breaking); exact pins use `=` (`=2.1.7`)
+
+### Documentation
+
+- **`DOC-RUST-001`**: all public items, including the crate root, MUST have doc comments
+- **`DOC-RUST-002`**: public functions MUST document `# Errors`, `# Panics` and `# Safety` where applicable
+- **`DOC-RUST-003`**: examples SHOULD be doctests that compile and run; prefer `no_run` or `compile_fail` over `ignore`
+- **`DOC-RUST-004`**: CI MUST check that the documentation builds without warnings
+- **`DOC-RUST-005`**: documentation SHOULD explain intent, contracts and invariants, not restate code; non-obvious private items SHOULD be documented
 
 ### Error Handling
 
-- you MUST use `Result` and `Option` for error handling
-- you SHOULD use the `?` operator to propagate errors, especially in async functions
+- **`ERRH-RUST-001`**: recoverable errors MUST be returned as `Result` and propagated with `?`; discarding one (`let _ = fallible();`) MUST be explained in a comment
+- **`ERRH-RUST-002`**: libraries MUST NOT panic on conditions the caller can cause or recover from; outside tests, `unwrap` and `expect` SHOULD be limited to invariants, which the `expect` message SHOULD state
+- **`ERRH-RUST-003`**: libraries SHOULD expose concrete error types that implement `::core::error::Error`, are `Send + Sync + 'static` where possible, and expose causes via `source`; applications MAY use type-erased errors
+- **`ERRH-RUST-004`**: error messages SHOULD be concise, lowercase and without trailing punctuation
 
-### Asynchronous Programming
+### Unsafe Code and FFI
 
-- you SHOULD prefer `async fn` over `fn -> impl Future`
-- you MUST use `.await` responsibly, ensuring safe points for context switching
-- when the project uses `tokio`, you MUST
-  - use `::tokio::sync::Mutex` and `::tokio::sync::RwLock` for shared state across tasks instead of their standard-library counterparts
-  - write unit tests with `tokio::test` for async tests
+- **`SAFE-RUST-001`**: `unsafe` MUST be avoided where possible; projects without direct hardware access SHOULD deny `unsafe_code`, and exceptions MUST use `#[expect(unsafe_code, reason = "...")]` on the narrowest item
+- **`SAFE-RUST-002`**: every `unsafe` block MUST have a `// SAFETY:` comment explaining why all invariants hold; every `unsafe fn` and `unsafe trait` MUST have a `# Safety` section
+- **`SAFE-RUST-003`**: `unsafe` blocks MUST be minimal and encapsulated in a safe API that cannot cause undefined behavior
+- **`SAFE-RUST-004`**: unsafe code MAY be tested with Miri (`cargo +nightly miri test`)
+- **`SAFE-RUST-005`**: types crossing an FFI boundary MUST be `#[repr(C)]` or `#[repr(transparent)]`; raw declarations SHOULD live in a dedicated module or `-sys` package behind a safe API
+- **`SAFE-RUST-006`**: code MUST NOT panic across FFI boundaries
+
+### Idioms and Type Design
+
+- **`IDIOM-RUST-001`**: code MUST be structured around ownership and borrowing; you SHOULD NOT port designs from other languages one-to-one (no webs of `Rc<RefCell<T>>`, no out-parameters)
+- **`IDIOM-RUST-002`**: shared behavior SHOULD use traits and composition; `Deref` MUST NOT emulate inheritance
+- **`IDIOM-RUST-003`**: functions SHOULD borrow parameters unless they need ownership; you SHOULD NOT clone only to satisfy the borrow checker
+- **`IDIOM-RUST-004`**: types SHOULD make invalid states unrepresentable (newtypes for units and identifiers, enums instead of flags or magic numbers, `Option` instead of sentinels)
+- **`IDIOM-RUST-005`**: public types MUST implement `Debug`; types containing secrets MUST implement it manually and redact them
+- **`IDIOM-RUST-006`**: public types SHOULD implement the common standard traits where semantically valid
+- **`IDIOM-RUST-007`**: `static mut` MUST NOT be used; global state SHOULD be avoided and otherwise MUST use safe primitives (`LazyLock`, `OnceLock`, `Mutex`, atomics)
+- **`IDIOM-RUST-008`**: you SHOULD prefer expressions, iterators and pattern matching over index-based loops and mutable state where this improves clarity
+- **`IDIOM-RUST-009`**: public library enums SHOULD be `#[non_exhaustive]`; public structs MAY be
+- **`IDIOM-RUST-010`**: you SHOULD prefer `::core` over `::std` where an item is available in both
+
+### Concurrency and Asynchronicity
+
+- **`ASYNC-RUST-001`**: async code MUST NOT block the executor; blocking or long CPU-bound work MUST be offloaded
+- **`ASYNC-RUST-002`**: guards of synchronous locks MUST NOT be held across an `.await`
+- **`ASYNC-RUST-003`**: you SHOULD use async for I/O-bound concurrency and threads for CPU-bound parallelism
+- **`ASYNC-RUST-004`**: I/O and inter-task communication SHOULD use timeouts; channels SHOULD be bounded, and full channels MUST be handled deliberately
+- **`ASYNC-RUST-005`**: threads and tasks SHOULD be structured (scoped, joined, task sets) and cancellable; their results MUST NOT be discarded where errors matter
+- **`ASYNC-RUST-006`**: libraries SHOULD NOT force a specific runtime unless integrating with it is their purpose
+- **`ASYNC-RUST-007`**: you SHOULD prefer `async fn` over `fn -> impl Future`
+
+### Dependencies
+
+- **`DEP-RUST-001`**: dependencies MUST be minimal; you MUST prefer the standard library and existing code, and MUST remove unused dependencies
+- **`DEP-RUST-002`**: new dependencies MUST be reviewed (license, maintenance, publisher, advisories, transitive dependencies) and their reason documented in the merge or pull request; unmaintained or vulnerable ones SHOULD NOT be added
+- **`DEP-RUST-003`**: dependencies SHOULD set `default-features = false` and enable required features explicitly
+- **`DEP-RUST-004`**: versions MUST NOT use wildcards; released code SHOULD NOT depend on git repositories
+- **`DEP-RUST-005`**: dependencies SHOULD be monitored continuously for known vulnerabilities
+
+### Testing
+
+- **`TEST-RUST-001`**: unit tests SHOULD live in a `#[cfg(test)]` module of the tested file; integration tests SHOULD live in `tests/` and use only the public API
+- **`TEST-RUST-002`**: CI MUST run unit, integration and documentation tests; `--all-targets` skips doctests, so it additionally requires `cargo test --doc`
+- **`TEST-RUST-003`**: bug fixes SHOULD include a test that fails without the fix
+- **`TEST-RUST-004`**: projects SHOULD measure source-based coverage and report it in CI
+- **`TEST-RUST-005`**: tests MAY use `unwrap` and `expect`; with `unwrap_used` or `expect_used` enabled, `clippy.toml` SHOULD set `allow-unwrap-in-tests` or `allow-expect-in-tests`
+- **`TEST-RUST-006`**: async tests in projects using `tokio` MUST use `#[tokio::test]`
+
+### AI-Generated Code
+
+- **`AI-RUST-004`**: before adding a crate, you MUST verify that it exists and is the intended one (name, publisher, repository)
+- **`AI-RUST-005`**: you MUST NOT silence lints, compiler errors or failing tests to make code pass
+- **`AI-RUST-007`**: tests MUST assert intended behavior, not merely execute code or replicate current output
+
+## Reference Configuration
+
+In a workspace, use `[workspace.lints]` and set `[lints] workspace = true` in each member.
+
+```toml
+# Cargo.toml
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+cargo = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+
+allow_attributes_without_reason = "deny"
+multiple_crate_versions = "allow"
+undocumented_unsafe_blocks = "deny"
+
+# prevent panics
+arithmetic_side_effects = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+panic = "deny"
+panic_in_result_fn = "deny"
+string_slice = "deny"
+unchecked_time_subtraction = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+unwrap_used = "deny"
+
+[lints.rust]
+missing_debug_implementations = "deny"
+missing_docs = "deny"
+unsafe_code = "deny"
+
+[lints.rustdoc]
+all = { level = "deny", priority = -1 }
+private_intra_doc_links = "allow"
+```
+
+```toml
+# rust-toolchain.toml; use the latest stable version for new projects
+[toolchain]
+channel = "1.100.0"
+components = ["clippy", "llvm-tools", "rustfmt"]
+targets = ["x86_64-unknown-linux-gnu"]
+```

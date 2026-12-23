@@ -16,15 +16,15 @@ Some `glab` versions accept the MR URI in place of `<mr_iid> --repo ...`; you MA
 
 You MUST post only when the user explicitly asks. MCP tool names below omit the server's prefix (e.g., `gitlab_`).
 
-1. Take `base_sha`, `start_sha`, `head_sha` from the latest entry of `list_merge_request_versions` (`diff_refs`). With CLI, GET `projects/.../merge_requests/<mr_iid>/versions` and use the latest `diff_refs`.
+1. Take `base_commit_sha`, `start_commit_sha`, `head_commit_sha` from the latest (first) entry of `list_merge_request_versions` (CLI: GET `projects/.../merge_requests/<mr_iid>/versions`).
 2. `create_merge_request_thread` with `position` (CLI: POST `projects/.../merge_requests/<mr_iid>/discussions` with the same fields):
 
 ```json
 {
   "position_type": "text",
-  "base_sha": "<diff_refs.base_sha>",
-  "start_sha": "<diff_refs.start_sha>",
-  "head_sha": "<diff_refs.head_sha>",
+  "base_sha": "<base_commit_sha>",
+  "start_sha": "<start_commit_sha>",
+  "head_sha": "<head_commit_sha>",
   "old_path": "<path in the old file>",
   "new_path": "<path in the new file>",
   "new_line": 42
