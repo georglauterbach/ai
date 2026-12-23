@@ -11,14 +11,18 @@ ignoreWords:
   - bugbot
   - cursorsandbox
 
-  # shell
-  - debconf
-  - realpath
-  - tlsv
+  # lang-python
+  - pyproject
+  - pytest
 
   # lang-rust
   - thiserror
   - rustdocflags
+
+  # lang-shell
+  - debconf
+  - realpath
+  - tlsv
 
   # skills
   - glab
