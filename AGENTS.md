@@ -34,7 +34,7 @@ When rules conflict: **org / compliance → Ponytail → language rules → core
 
 ### Company overlays
 
-Only rules explicitly allowlisted in [`.gitignore`](./.gitignore) are committed. Files matching `org-*.mdc` (for example `org-rohde_schwarz.mdc`) are expected to stay local when you install the rules. Do not add them to the allowlist unless they are intentionally shared.
+Only rules explicitly allowlisted in [`.gitignore`](./.gitignore) are committed. Files matching `org-*.mdc` are expected to stay local when you install the rules. Do not add them to the allowlist unless they are intentionally shared.
 
 ## Skills
 
