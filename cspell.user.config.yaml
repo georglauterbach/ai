@@ -36,10 +36,6 @@ ignoreWords:
   - setuid
   - userns
 
-  # organizations
-  - rohde
-  - schwarz
-
   # miscellaneous
   - sonarlint
   - sonarqube
