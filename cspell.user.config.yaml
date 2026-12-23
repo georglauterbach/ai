@@ -12,16 +12,32 @@ ignoreWords:
   - cursorsandbox
 
   # lang-python
+  - asyncio
+  - dataclasses
+  - docstrings
+  - noqa
+  - pathlib
+  - pydocstyle
+  - Pyflakes
   - pyproject
   - pytest
+  - venv
 
   # lang-rust
-  - thiserror
+  - doctests
+  - ERRH
+  - Miri
+  - MSRV
+  - newtypes
+  - repr
   - rustdocflags
+  - Rustonomicon
+  - unrepresentable
 
   # lang-shell
   - debconf
   - realpath
+  - subshell
   - tlsv
 
   # skills
