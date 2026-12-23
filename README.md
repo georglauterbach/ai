@@ -7,16 +7,16 @@ This project contains rules, skills and general information about AI tools to ef
 [`install.sh`](./install.sh) installs all rules and skills for one tool. From the repository root directory, run the commands for the tools you use:
 
 ```bash
-bash install.sh grok-build # Grok Build GUI
-bash install.sh grok-tui   # Grok Build TUI
-bash install.sh claude     # Claude Code
+bash install.sh grok-gui # Grok Build GUI
+bash install.sh grok-tui # Grok Build TUI
+bash install.sh claude   # Claude Code
 ```
 
 The rules in [`rules/`](./rules/) are written in the format of the Grok Build GUI and converted for the other tools:
 
 |Tool|Rules that always apply|Rules for specific files (`lang-*`)|Skills|
 |:-|:-|:-|:-|
-|`grok-build`|links in `~/.cursor/rules/`|links in `~/.cursor/rules/`|links in `~/.cursor/skills/`|
+|`grok-gui`|links in `~/.cursor/rules/`|links in `~/.cursor/rules/`|links in `~/.cursor/skills/`|
 |`grok-tui`|copies in `~/.grok/rules/`|generated skills in `~/.grok/skills/`|links in `~/.grok/skills/`|
 |`claude`|copies in `~/.claude/rules/`|copies in `~/.claude/rules/`|links in `~/.claude/skills/`|
 

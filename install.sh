@@ -2,7 +2,7 @@
 
 # Installs the rules and skills of this repository for one tool:
 #
-#   grok-build  Grok Build GUI        (~/.cursor; the rules are used as they are)
+#   grok-gui    Grok Build GUI        (~/.cursor; the rules are used as they are)
 #   grok-tui    Grok Build TUI        (~/.grok; the rules are converted)
 #   claude      Claude Code           (~/.claude; the rules are converted)
 #
@@ -80,7 +80,7 @@ function install_rules() {
   for file in "${REPOSITORY}"/rules/*.mdc; do
     name=$(basename "${file}" .mdc)
 
-    if [[ ${tool} == 'grok-build' ]]; then
+    if [[ ${tool} == 'grok-gui' ]]; then
       link "${file}" "${HOME}/.cursor/rules/${name}.mdc"
       continue
     fi
@@ -105,8 +105,8 @@ function install_rules() {
 }
 
 case "${1:-}" in
-'grok-build')
-  install_rules 'grok-build'
+'grok-gui')
+  install_rules 'grok-gui'
   install_skills "${HOME}/.cursor/skills"
   ;;
 'grok-tui')
@@ -119,7 +119,7 @@ case "${1:-}" in
   install_skills "${HOME}/.claude/skills"
   ;;
 *)
-  echo "Usage: ${0} grok-build|grok-tui|claude" >&2
+  echo "Usage: ${0} grok-gui|grok-tui|claude" >&2
   exit 1
   ;;
 esac
