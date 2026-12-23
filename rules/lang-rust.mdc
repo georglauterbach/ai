@@ -1,4 +1,5 @@
 ---
+# > https://github.com/georglauterbach/ai
 description: Coding Standards for Rust
 globs: **/*.rs, **/Cargo.toml, **/rust-toolchain.toml
 alwaysApply: false

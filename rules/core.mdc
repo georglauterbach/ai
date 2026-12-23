@@ -1,4 +1,5 @@
 ---
+# > https://github.com/georglauterbach/ai
 description: Core Behavioral Guidelines
 globs:
 alwaysApply: true
