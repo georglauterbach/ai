@@ -1,7 +1,6 @@
 ---
 name: git-mr-review
 description: Reviews a merge request.
-disable-model-invocation: true
 license: MIT
 ---
 
