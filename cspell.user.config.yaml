@@ -24,14 +24,18 @@ ignoreWords:
   - venv
 
   # lang-rust
+  - clippy
   - doctests
   - ERRH
   - Miri
   - MSRV
   - newtypes
   - repr
+  - rustc
+  - rustdoc
   - rustdocflags
   - Rustonomicon
+  - rustup
   - unrepresentable
 
   # lang-shell
