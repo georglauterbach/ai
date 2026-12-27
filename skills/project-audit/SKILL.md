@@ -1,7 +1,6 @@
 ---
 name: project-audit
 description: Audits a project for consistency, correctness, soundness and style problems and reports findings without changing anything.
-disable-model-invocation: true
 license: MIT
 ---
 
