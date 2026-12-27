@@ -9,7 +9,7 @@ dictionaryDefinitions: []
 dictionaries:
   - en_US
   - softwareTerms
-  - bash
+  - bash # `.editorconfig` always contains ShellCheck settings
 
 words:
   - allowlist
@@ -26,19 +26,6 @@ ignoreWords:
   - georg
   - lauterbach
   - georglauterbach
-
-  # Rust
-  - Cargo
-  - clippy
-  - lldb
-  - rustc
-  - rustdoc
-  - rustfmt
-  - rustup
-
-  # Shell
-  - pipefail
-  - shopt
 
   # general technical terms
   - containerfile
