@@ -67,6 +67,7 @@ function convert() {
     return 0
   fi
 
+  converted["${target}"]=1
   local description
   description=$(frontmatter "${source}" 'description')
   mkdir -p "$(dirname "${target}")"
@@ -109,6 +110,18 @@ function install_rules() {
   done
 }
 
+# Remove converted rules whose source no longer exists
+function remove_stale_rules() {
+  local file
+  for file in "${rules_dir}"/*.md "${skills_dir}"/*/SKILL.md; do
+    if [[ -z ${converted["${file}"]:-} ]] && grep -qxF "${MARKER}" "${file}"; then
+      rm -- "${file}"
+      # the directory of a converted skill holds nothing else, unless a user added files
+      [[ ${file} != */SKILL.md ]] || rmdir -- "$(dirname "${file}")" 2>/dev/null || true
+    fi
+  done
+}
+
 function install_skills() {
   local directory
   for directory in "${REPOSITORY}"/skills/*/; do
@@ -120,17 +133,18 @@ function main() {
   local harness=${1:-}
   local skills_dir=${HOME}/.${harness}/skills
   local rules_dir=${HOME}/.${harness}/rules
+  local -A converted=()
 
   case "${1:-}" in
-    ( claude | cursor ) ;;
+    (claude | cursor) ;;
 
-    ( grok )
+    (grok)
       if ! claude_rules_disabled; then
         echo "Set 'rules = false' under '[compat.claude]' in ~/.grok/config.toml"
       fi
       ;;
 
-    ( * )
+    (*)
       echo "Usage: ${0} cursor|grok|claude" >&2
       exit 1
       ;;
@@ -139,6 +153,7 @@ function main() {
   mkdir -p "${skills_dir}" "${rules_dir}"
 
   install_rules
+  remove_stale_rules
   install_skills
 }
 

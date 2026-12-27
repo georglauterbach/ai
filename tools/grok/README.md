@@ -4,6 +4,11 @@
 >
 > Grok Build was called Cursor before. The GUI still uses the directory `~/.cursor`, and its Debian package is still called `cursor`.
 
+## Installation
+
+- [`install.sh`](install.sh) installs the GUI (as root).
+- [`install_cli.sh`](install_cli.sh) installs the TUI for the current user.
+
 ## Configuration Directory
 
 > [!TIP]

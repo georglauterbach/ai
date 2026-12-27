@@ -2,7 +2,7 @@
 
 ## CLI Fallback
 
-When no `*github*` MCP is available and `gh` is installed. `gh` accepts the PR URI; otherwise pass `--repo <owner>/<repo>`. For GitHub Enterprise, `GH_HOST=<host>` or `gh --hostname <host>`.
+When no `*github*` MCP is available and `gh` is installed. `gh` accepts the PR URI; otherwise pass `--repo <owner>/<repo>`. For GitHub Enterprise, set `GH_HOST=<host>`, or pass `--repo <host>/<owner>/<repo>` to `gh pr` and `--hostname <host>` to `gh api`.
 
 ```bash
 gh pr view <uri> --json title,body,baseRefName,headRefName,headRefOid,isDraft,url,comments
