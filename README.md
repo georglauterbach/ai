@@ -20,7 +20,7 @@ The rules in [`rules/`](./rules/) are written in the format of the Grok Build GU
 |`grok`|copies in `~/.grok/rules/`|generated skills in `~/.grok/skills/`|links in `~/.grok/skills/`|
 |`claude`|copies in `~/.claude/rules/`|copies in `~/.claude/rules/`|links in `~/.claude/skills/`|
 
-Run the script again after changing a rule to update the copies. Existing files that the script did not create are kept.
+Run the script again after changing or deleting a rule to update the copies. Existing files that the script did not create are kept.
 
 Shared rules (`core`, `style-ponytail`, `lang-*`) are committed in this repository. Company-specific `org-*.mdc` files are ignored (via [`.gitignore`](./.gitignore)) on purpose so `rules/` can hold local overlays without committing them; the script installs them as well. See [`AGENTS.md`](./AGENTS.md) for roles and precedence.
 

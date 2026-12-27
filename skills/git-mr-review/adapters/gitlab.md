@@ -2,12 +2,12 @@
 
 ## CLI Fallback
 
-When no `*gitlab*` MCP is available and `glab` is installed. Pass `--hostname <host>` when the default instance is not this host. `--repo` is `<host>/<project_path>` or `project_path` depending on glab version. GitLab names `mr_iid` as `iid`.
+When no `*gitlab*` MCP is available and `glab` is installed. When the default instance is not this host, pass the full URL `https://<host>/<project_path>` to `--repo` for `glab mr`, and `--hostname <host>` to `glab api`. GitLab names `mr_iid` as `iid`.
 
 ```bash
 glab mr view <mr_iid> --repo <project_path> --comments
 glab mr diff <mr_iid> --repo <project_path>
-glab api "projects/<url-encoded-project_path>/merge_requests/<mr_iid>/discussions"
+glab api --paginate "projects/<url-encoded-project_path>/merge_requests/<mr_iid>/discussions"
 ```
 
 Some `glab` versions accept the MR URI in place of `<mr_iid> --repo ...`; you MAY use that when it works.

@@ -8,7 +8,7 @@ shopt -s inherit_errexit
 REPOSITORY=$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")
 HOME=$(mktemp -d)
 export HOME
-trap 'rm -rf "${HOME}"' EXIT
+trap 'rm -rf -- "${HOME:?}"' EXIT
 trap 'echo "Failed: ${BASH_SOURCE[0]}:${LINENO}" >&2' ERR
 
 function install() { bash "${REPOSITORY}/install.sh" "${@}" 2>&1; }
@@ -37,6 +37,12 @@ OUTPUT=$(install claude)
 cmp "${REPOSITORY}/rules/core.mdc" "${RULES}/core.md"
 [[ $(tail -n 1 "${RULES}/lang-rust.md") != 'outdated' ]]
 
+# claude: copies of rules that no longer exist are removed, files made by hand are kept
+cp "${RULES}/lang-rust.md" "${RULES}/removed.md"
+echo 'by hand' >"${RULES}/own.md"
+install claude
+[[ ! -e ${RULES}/removed.md && -e ${RULES}/own.md && -e ${RULES}/lang-rust.md ]]
+
 # grok: rules with globs become skills; only the right section silences the hint
 mkdir "${HOME}/.grok"
 printf '%s\n' '[compat.claude]' '# rules = false' '[compat.cursor]' 'rules = false' >"${HOME}/.grok/config.toml"
@@ -45,5 +51,8 @@ printf '%s\n' '[compat.claude]' 'rules = false' >"${HOME}/.grok/config.toml"
 [[ -z $(install grok) ]]
 [[ -f ${HOME}/.grok/rules/core.md && ! -e ${HOME}/.grok/rules/lang-rust.md ]]
 grep -qxF 'name: lang-rust' "${HOME}/.grok/skills/lang-rust/SKILL.md"
+cp -R "${HOME}/.grok/skills/lang-rust" "${HOME}/.grok/skills/removed"
+install grok
+[[ ! -e ${HOME}/.grok/skills/removed && -e ${HOME}/.grok/skills/lang-rust && -e ${HOME}/.grok/skills/project-audit ]]
 
 echo 'All tests passed'

@@ -1,4 +1,4 @@
-# agents - Agent Guide
+# ai - Agent Guide
 
 This project contains rules, skills and general information about AI tools to efficiently and safely develop software with agents.
 

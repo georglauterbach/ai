@@ -1,5 +1,7 @@
 #! /usr/bin/env bash
 
+# Installs the latest version of the Grok Build GUI from its Debian package
+
 set -eE -u -o pipefail
 shopt -s inherit_errexit
 
@@ -11,6 +13,7 @@ fi
 DEB_FILE=$(mktemp --suffix=.deb)
 trap 'rm -f "${DEB_FILE}"' EXIT
 
+# The download is only protected by HTTPS: there is no known checksum or signature to verify it with
 curl \
   --proto '=https' \
   --tlsv1.2 \
